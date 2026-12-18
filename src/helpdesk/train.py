@@ -9,7 +9,7 @@ import yaml
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, f1_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 
 DATA_PATH = Path("data/processed/tickets.parquet")
@@ -54,13 +54,20 @@ def train(
                 ("clf", LogisticRegression(C=C, class_weight=class_weight, max_iter=1000)),
             ]
         )
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+        cv_scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="f1_macro", n_jobs=-1)
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
         print(classification_report(y_test, y_pred))
         score = f1_score(y_test, y_pred, average="macro")
 
-        mlflow.log_metric("macro_f1", score)
-        METRICS_PATH.write_text(json.dumps({"macro_f1": score}, indent=2) + "\n")
+        metrics = {
+            "cv_macro_f1_mean": float(cv_scores.mean()),
+            "cv_macro_f1_std": float(cv_scores.std()),
+            "test_macro_f1": score,
+        }
+        mlflow.log_metrics(metrics)
+        METRICS_PATH.write_text(json.dumps(metrics, indent=2) + "\n")
         mlflow.sklearn.log_model(model, name="model")
         return score
 

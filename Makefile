@@ -18,5 +18,5 @@ test:
 clean:
 	uv run python -m helpdesk.data.clean
 
-train: clean
-	uv run python -m helpdesk.train --label intent --analyzer char_wb --ngram-max 5
+train:
+	uv run dvc repro

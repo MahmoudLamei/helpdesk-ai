@@ -1,9 +1,17 @@
 stages:
+  validate:
+    cmd: uv run python -m helpdesk.data.validate
+    deps:
+      - data/raw/tickets.parquet
+      - src/helpdesk/data/validate.py
+    outs:
+      - data/validation/report.json
   clean:
     cmd: uv run python -m helpdesk.data.clean
     deps:
       - data/raw/tickets.parquet
       - src/helpdesk/data/clean.py
+      - data/validation/report.json
     outs:
       - data/processed/tickets.parquet
 

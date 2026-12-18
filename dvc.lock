@@ -7,6 +7,10 @@ stages:
       hash: md5
       md5: 8eaf38f24db1173c5d02a4f86f51e313
       size: 5853598
+    - path: data/validation/report.json
+      hash: md5
+      md5: c11e810dcde44a5ad8535acb2766e250
+      size: 37
     - path: src/helpdesk/data/clean.py
       hash: md5
       md5: 84cc4f6c8ed078ac4d8b044235c9b362
@@ -40,3 +44,19 @@ stages:
       hash: md5
       md5: 9734dd8114b540c7be13a42b26e9b82e
       size: 128
+  validate:
+    cmd: uv run python -m helpdesk.data.validate
+    deps:
+    - path: data/raw/tickets.parquet
+      hash: md5
+      md5: 8eaf38f24db1173c5d02a4f86f51e313
+      size: 5853598
+    - path: src/helpdesk/data/validate.py
+      hash: md5
+      md5: 2d58bcfeceaf168b750bcd244173648f
+      size: 1241
+    outs:
+    - path: data/validation/report.json
+      hash: md5
+      md5: c11e810dcde44a5ad8535acb2766e250
+      size: 37
